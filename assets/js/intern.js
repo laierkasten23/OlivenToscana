@@ -606,8 +606,10 @@ async function refreshData() {
 
 async function showDashboard(session) {
   portalState.session = session;
-  document.getElementById('auth-view').hidden = true;
-  document.getElementById('dashboard-view').hidden = false;
+  resetSaleForm();
+  resetExpenseForm();
+  resetHarvestForm();
+  await refreshData();
 
   const pill = document.getElementById('mode-pill');
   if (session.mode === 'supabase') {
@@ -618,10 +620,9 @@ async function showDashboard(session) {
     pill.classList.remove('mode-pill--live');
   }
 
-  resetSaleForm();
-  resetExpenseForm();
-  resetHarvestForm();
-  await refreshData();
+  document.getElementById('auth-view').hidden = true;
+  document.getElementById('dashboard-view').hidden = false;
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 function showAuth() {
