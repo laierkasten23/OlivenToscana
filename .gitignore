@@ -5,3 +5,5 @@ _site/
 # Optional: Wenn das GitHub-Repository selbst öffentlich ist und auch im Repo
 # keine Original-Zertifikatsbilder/-PDFs liegen sollen, folgende Zeile einkommentieren:
 Zertifikate/
+Backups/
+CSV/
