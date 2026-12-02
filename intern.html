@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Interner Familienbereich · Olio di Famiglia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <link rel="stylesheet" href="./assets/css/intern.css">
+</head>
+<body class="portal-shell">
+  <!-- Login View -->
+  <section class="auth-wrapper" id="auth-view">
+    <div class="auth-card">
+      <a href="./index.html" class="auth-back">← Zurück zur öffentlichen Website</a>
+
+      <p class="eyebrow">Interner Bereich</p>
+      <h1 style="font-size: 2.15rem; margin-bottom: 0.4rem;" data-brand-name>Olio di Famiglia</h1>
+      <p style="margin: 0; font-size: 0.92rem; color: var(--ink-muted);">
+        Familien-Buchhaltung für Verkäufe, Kanistermengen, Kosten und Ernte-Resa.
+      </p>
+
+      <div class="auth-mode-banner" id="auth-mode-banner"></div>
+
+      <form id="login-form">
+        <div class="portal-field" id="login-email-field" hidden>
+          <label for="login-email">E-Mail-Adresse</label>
+          <input type="email" id="login-email" autocomplete="email" placeholder="familie@beispiel.de">
+        </div>
+
+        <div class="portal-field">
+          <label for="login-password">Passwort</label>
+          <input type="password" id="login-password" autocomplete="current-password" required placeholder="Passwort eingeben">
+        </div>
+
+        <button type="submit" class="btn btn--primary" style="width: 100%; margin-top: 0.5rem;">Anmelden</button>
+        <div class="auth-error" id="login-error" hidden></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Dashboard View -->
+  <div id="dashboard-view" hidden>
+    <header class="portal-header">
+      <div class="container portal-header-inner">
+        <div class="portal-title-group">
+          <a href="./index.html" class="brand-link">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 19C9 15 14 10 19 5" />
+                <path d="M12 12C9.5 11.5 7.5 9.5 8 7C10.5 6.5 12.5 8.5 12 12Z" />
+              </svg>
+            </span>
+            <span class="brand-text">
+              <span class="brand-name" data-brand-name>Olio di Famiglia</span>
+              <span class="brand-sub">Internes Familien-Portal</span>
+            </span>
+          </a>
+          <span class="mode-pill" id="mode-pill">Lokal-Modus</span>
+        </div>
+
+        <div class="portal-controls">
+          <label for="year-filter" class="sr-only">Erntejahr filtern</label>
+          <select id="year-filter" class="portal-select"></select>
+          <a href="./index.html" class="btn btn--secondary btn--sm">Website</a>
+          <button type="button" class="btn btn--secondary btn--sm" id="logout-btn">Abmelden</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container portal-main">
+      <!-- KPI Summary -->
+      <section class="kpi-grid" id="kpi-grid" aria-label="Kennzahlen"></section>
+
+      <!-- Navigation Tabs -->
+      <div class="portal-tabs" role="tablist" aria-label="Bereiche">
+        <button type="button" role="tab" class="portal-tab is-active" data-tab="sales" aria-selected="true">Verkäufe &amp; Mengen</button>
+        <button type="button" role="tab" class="portal-tab" data-tab="expenses" aria-selected="false">Kosten &amp; Ausgaben</button>
+        <button type="button" role="tab" class="portal-tab" data-tab="harvests" aria-selected="false">Ernte &amp; Resa</button>
+        <button type="button" role="tab" class="portal-tab" data-tab="settings" aria-selected="false">E-Mail &amp; Backup</button>
+      </div>
+
+      <!-- TAB 1: SALES -->
+      <section data-panel="sales">
+        <div class="panel-grid">
+          <form class="portal-card" id="sale-form">
+            <h2 id="sale-form-title">Neuen Verkauf eintragen</h2>
+            <input type="hidden" id="sale-id">
+
+            <div class="portal-form-row">
+              <div class="portal-field">
+                <label for="sale-year">Erntejahr</label>
+                <input type="number" id="sale-year" min="2024" max="2100" required>
+              </div>
+              <div class="portal-field">
+                <label for="sale-date">Datum</label>
+                <input type="date" id="sale-date" required>
+              </div>
+            </div>
+
+            <div class="portal-field">
+              <label for="sale-buyer">Käufer / Empfänger *</label>
+              <input type="text" id="sale-buyer" required placeholder="z. B. Familie Müller">
+            </div>
+
+            <div class="portal-form-row">
+              <div class="portal-field">
+                <label for="sale-size">Gebinde</label>
+                <select id="sale-size">
+                  <option value="5">5 Liter Kanister</option>
+                  <option value="2">2 Liter Kanister</option>
+                  <option value="1">1 Liter Kanister</option>
+                  <option value="custom">Sonstige Liter</option>
+                </select>
+              </div>
+              <div class="portal-field">
+                <label for="sale-qty">Anzahl</label>
+                <input type="number" id="sale-qty" min="1" step="1" value="1" required>
+              </div>
+            </div>
+
+            <div class="portal-field" id="sale-custom-liters-wrap" hidden>
+              <label for="sale-custom-liters">Liter pro Einheit</label>
+              <input type="number" id="sale-custom-liters" min="0.1" step="0.1" value="1">
+            </div>
+
+            <div class="portal-form-row">
+              <div class="portal-field">
+                <label for="sale-unit-price">Preis je Einheit (€)</label>
+                <input type="number" id="sale-unit-price" min="0" step="0.01" value="0" placeholder="z. B. 85.00">
+              </div>
+              <div class="portal-field">
+                <label for="sale-total-price">Gesamtpreis (€)</label>
+                <input type="number" id="sale-total-price" min="0" step="0.01" value="0">
+              </div>
+            </div>
+
+            <div class="calc-preview" id="sale-calc-preview">Gesamt: 5,0 L · 0,00 €</div>
+
+            <div class="portal-field">
+              <label for="sale-status">Status</label>
+              <select id="sale-status">
+                <option value="reserviert">Reserviert</option>
+                <option value="offen">Offen (übergeben, Zahlung offen)</option>
+                <option value="bezahlt">Bezahlt</option>
+                <option value="angefragt">Angefragt</option>
+              </select>
+            </div>
+
+            <div class="portal-field">
+              <label for="sale-notes">Notiz (optional)</label>
+              <textarea id="sale-notes" rows="2" placeholder="z. B. Übergabe Weihnachten, Eigenbedarf ..."></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn--primary" style="flex:1;" id="sale-submit-btn">Speichern</button>
+              <button type="button" class="btn btn--secondary" id="sale-cancel-btn" hidden>Abbrechen</button>
+            </div>
+          </form>
+
+          <div class="portal-card">
+            <div class="table-toolbar">
+              <h2 style="margin:0;">Verkaufsliste</h2>
+              <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+                <input type="search" id="sales-search" class="table-search" placeholder="Name oder Notiz suchen …">
+                <button type="button" class="btn btn--secondary btn--sm" id="export-sales-csv">CSV Export</button>
+              </div>
+            </div>
+            <div class="data-table-wrap" id="sales-table-wrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: EXPENSES -->
+      <section data-panel="expenses" hidden>
+        <div class="panel-grid">
+          <form class="portal-card" id="expense-form">
+            <h2 id="expense-form-title">Neue Kosten eintragen</h2>
+            <input type="hidden" id="expense-id">
+
+            <div class="portal-form-row">
+              <div class="portal-field">
+                <label for="expense-year">Erntejahr</label>
+                <input type="number" id="expense-year" min="2024" max="2100" required>
+              </div>
+              <div class="portal-field">
+                <label for="expense-date">Datum</label>
+                <input type="date" id="expense-date" required>
+              </div>
+            </div>
+
+            <div class="portal-field">
+              <label for="expense-category">Kategorie</label>
+              <select id="expense-category">
+                <option value="Ölmühle / Pressung">Ölmühle / Pressung</option>
+                <option value="Kanister &amp; Abfüllung">Kanister &amp; Abfüllung</option>
+                <option value="Baumpflege &amp; Schnitt">Baumpflege &amp; Schnitt</option>
+                <option value="Erntehelfer &amp; Werkzeug">Erntehelfer &amp; Werkzeug</option>
+                <option value="Labor &amp; Zertifikat">Labor &amp; Zertifikat</option>
+                <option value="Transport &amp; Versand">Transport &amp; Versand</option>
+                <option value="Sonstiges">Sonstiges</option>
+              </select>
+            </div>
+
+            <div class="portal-field">
+              <label for="expense-desc">Beschreibung *</label>
+              <input type="text" id="expense-desc" required placeholder="z. B. 25× 5L Weißblechkanister">
+            </div>
+
+            <div class="portal-form-row">
+              <div class="portal-field">
+                <label for="expense-amount">Betrag (€) *</label>
+                <input type="number" id="expense-amount" min="0" step="0.01" required placeholder="0.00">
+              </div>
+              <div class="portal-field">
+                <label for="expense-paid-by">Bezahlt von</label>
+                <input type="text" id="expense-paid-by" placeholder="z. B. Lia / Gemeinsam">
+              </div>
+            </div>
+
+            <div class="portal-field">
+              <label for="expense-notes">Notiz (optional)</label>
+              <textarea id="expense-notes" rows="2"></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn--primary" style="flex:1;" id="expense-submit-btn">Speichern</button>
+              <button type="button" class="btn btn--secondary" id="expense-cancel-btn" hidden>Abbrechen</button>
+            </div>
+          </form>
+
+          <div class="portal-card">
+            <div class="table-toolbar">
+              <h2 style="margin:0;">Kostenübersicht</h2>
+              <button type="button" class="btn btn--secondary btn--sm" id="export-expenses-csv">CSV Export</button>
+            </div>
+            <div class="category-bars" id="expense-category-bars"></div>
+            <div class="data-table-wrap" id="expenses-table-wrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: HARVESTS & RESA -->
+      <section data-panel="harvests" hidden>
+        <div class="panel-grid">
+          <form class="portal-card" id="harvest-form">
+            <h2 id="harvest-form-title">Ernte &amp; Resa erfassen</h2>
+            <input type="hidden" id="harvest-id">
+
+            <div class="portal-form-row">
+              <div class="portal-field">
+                <label for="harvest-year">Erntejahr *</label>
+                <input type="number" id="harvest-year" min="2024" max="2100" required>
+              </div>
+              <div class="portal-field">
+                <label for="harvest-date">Pressdatum</label>
+                <input type="date" id="harvest-date" required>
+              </div>
+            </div>
+
+            <div class="portal-field">
+              <label for="harvest-mill">Ölmühle (Frantoio)</label>
+              <input type="text" id="harvest-mill" placeholder="z. B. Frantoio Borgo Ricasoli">
+            </div>
+
+            <div class="portal-form-row">
+              <div class="portal-field">
+                <label for="harvest-olives-kg">Oliven (kg)</label>
+                <input type="number" id="harvest-olives-kg" min="0" step="0.1" placeholder="z. B. 750">
+              </div>
+              <div class="portal-field">
+                <label for="harvest-oil-kg">Gewonnenes Öl (kg) *</label>
+                <input type="number" id="harvest-oil-kg" min="0" step="0.1" required placeholder="z. B. 95">
+              </div>
+            </div>
+
+            <div class="portal-form-row">
+              <div class="portal-field">
+                <label for="harvest-oil-liters">Öl (Liter) *</label>
+                <input type="number" id="harvest-oil-liters" min="0" step="0.1" required placeholder="z. B. 110">
+              </div>
+              <div class="portal-field">
+                <label for="harvest-resa">Resa / Ausbeute (%)</label>
+                <input type="number" id="harvest-resa" min="0" max="100" step="0.01" placeholder="auto">
+              </div>
+            </div>
+
+            <div class="calc-preview" id="harvest-calc-preview">
+              Tipp: Bei Eingabe von Oliven (kg) + Öl (kg) wird die Resa (%) automatisch berechnet (1 kg Öl ≈ 1,09 L).
+            </div>
+
+            <div class="portal-field">
+              <label for="harvest-trees">Anzahl geernteter Bäume (optional)</label>
+              <input type="number" id="harvest-trees" min="0" step="1" placeholder="z. B. 45">
+            </div>
+
+            <div class="portal-field">
+              <label for="harvest-notes">Notiz (Wetter, Reifegrad, Parzelle …)</label>
+              <textarea id="harvest-notes" rows="2"></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn--primary" style="flex:1;" id="harvest-submit-btn">Speichern</button>
+              <button type="button" class="btn btn--secondary" id="harvest-cancel-btn" hidden>Abbrechen</button>
+            </div>
+          </form>
+
+          <div class="portal-card">
+            <div class="table-toolbar">
+              <h2 style="margin:0;">Ernte- &amp; Pressprotokolle</h2>
+            </div>
+            <div class="data-table-wrap" id="harvests-table-wrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SETTINGS & BACKUP -->
+      <section data-panel="settings" hidden>
+        <div class="settings-grid">
+          <div class="portal-card">
+            <h2>Aktive E-Mail-Empfänger</h2>
+            <p style="font-size:0.9rem;color:var(--ink-muted);margin-top:0;">
+              Anfragen über das öffentliche Formular gehen an folgende Adressen (konfiguriert in
+              <code>assets/js/config.js</code>):
+            </p>
+            <div id="settings-email-list" class="recipient-pill-list" style="margin-bottom:1rem;"></div>
+            <p style="font-size:0.84rem;color:var(--ink-subtle);margin:0;">
+              Um weitere Familienmitglieder hinzuzufügen oder zu aktivieren, einfach in
+              <code>assets/js/config.js</code> unter <code>contact.additionalEmails</code> auf
+              <code>enabled: true</code> setzen.
+            </p>
+          </div>
+
+          <div class="portal-card">
+            <h2>Datensicherung &amp; Export</h2>
+            <p style="font-size:0.9rem;color:var(--ink-muted);margin-top:0;">
+              Lade alle Verkäufe, Kosten und Ernte-Protokolle als JSON-Sicherung herunter oder spiele ein Backup ein.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-bottom:1.25rem;">
+              <button type="button" class="btn btn--primary btn--sm" id="export-json-btn">Komplett-Backup (.json)</button>
+              <label class="btn btn--secondary btn--sm" style="cursor:pointer;">
+                Backup importieren
+                <input type="file" id="import-json-input" accept="application/json" hidden>
+              </label>
+            </div>
+            <p style="font-size:0.84rem;color:var(--ink-subtle);margin:0;" id="storage-status-note"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./assets/js/intern.js"></script>
+</body>
+</html>
