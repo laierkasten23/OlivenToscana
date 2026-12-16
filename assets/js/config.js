@@ -127,10 +127,13 @@ export const SITE_CONFIG = {
    * sofort nutzbaren Lokal-Modus (Speicherung im Browser + JSON-Backup).
    */
   firebase: {
-    apiKey: '',
-    authDomain: '',
-    projectId: '',
-    appId: ''
+    apiKey: "AIzaSyDOgtrzk7wO9W2cUWX32G0jlRR_oRqrA58",
+    authDomain: "olives-b8d8f.firebaseapp.com",
+    projectId: "olives-b8d8f",
+    appId: "1:149870155047:web:8fe5eb21ce79e526cd0502", 
+    storageBucket: "olives-b8d8f.firebasestorage.app",
+    messagingSenderId: "149870155047",
+    measurementId: "G-CD5EB5FXWV"
   },
 
   /**
