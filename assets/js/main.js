@@ -1,5 +1,12 @@
 import { SITE_CONFIG } from './config.js';
 import { HARVESTS } from './harvests.js';
+import {
+  applyStaticTranslations,
+  getLang,
+  pickLocalized,
+  setupLangSwitcher,
+  t
+} from './i18n.js';
 
 const state = {
   selectedYear: HARVESTS[0]?.year ?? 2026,
@@ -21,26 +28,36 @@ function showToast(message) {
 
 function applyBrandConfig() {
   const { brand } = SITE_CONFIG;
-  document.title = `${brand.name} · Olivenöl EVO aus der Toskana`;
+  const lang = getLang();
+  const subtitle = pickLocalized(brand.subtitle, lang);
+  const region = pickLocalized(brand.region, lang);
+  const tagline = pickLocalized(brand.tagline, lang);
+  const footerNote = pickLocalized(brand.footerNote, lang);
+
+  document.title = `${brand.name} · ${t('meta.titleSuffix')}`;
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc) {
+    metaDesc.setAttribute('content', t('meta.description'));
+  }
 
   document.querySelectorAll('[data-brand-name]').forEach((el) => {
     el.textContent = brand.name;
   });
   document.querySelectorAll('[data-brand-subtitle]').forEach((el) => {
-    el.textContent = brand.subtitle;
+    el.textContent = subtitle;
   });
   document.querySelectorAll('[data-brand-region]').forEach((el) => {
-    el.textContent = brand.region;
+    el.textContent = region;
   });
 
   const eyebrow = document.getElementById('hero-eyebrow');
   if (eyebrow) {
-    eyebrow.textContent = `${brand.tagline} · ${brand.region}`;
+    eyebrow.textContent = `${tagline} · ${region}`;
   }
 
-  const footerNote = document.getElementById('footer-note');
-  if (footerNote) {
-    footerNote.textContent = brand.footerNote;
+  const footerNoteEl = document.getElementById('footer-note');
+  if (footerNoteEl) {
+    footerNoteEl.textContent = footerNote;
   }
 }
 
@@ -62,26 +79,31 @@ function setupMobileNav() {
   });
 }
 
-function renderCanisters() {
+function renderCanisters(immediateVisible = false) {
   const grid = document.getElementById('canister-grid');
   if (!grid) return;
 
+  const lang = getLang();
+
   grid.innerHTML = SITE_CONFIG.canisters
     .map((c) => {
-      const featuredClass = c.badge === 'Beliebt' ? ' canister-card--featured' : '';
-      const badgeHtml = c.badge ? `<span class="canister-badge">${c.badge}</span>` : '';
+      const badgeText = pickLocalized(c.badge, lang);
+      const isFeatured = c.badgeKey === 'popular' || badgeText === 'Beliebt';
+      const featuredClass = isFeatured ? ' canister-card--featured' : '';
+      const badgeHtml = badgeText ? `<span class="canister-badge">${badgeText}</span>` : '';
+      const visibleClass = immediateVisible ? ' is-visible' : '';
       return `
-        <article class="canister-card${featuredClass} reveal">
+        <article class="canister-card${featuredClass} reveal${visibleClass}">
           ${badgeHtml}
           <div>
-            <div class="canister-size">${c.sizeL} Liter</div>
-            <div class="canister-tagline">${c.tagline}</div>
-            <p class="canister-desc">${c.description}</p>
+            <div class="canister-size">${c.sizeL} ${t('oil.sizeUnit')}</div>
+            <div class="canister-tagline">${pickLocalized(c.tagline, lang)}</div>
+            <p class="canister-desc">${pickLocalized(c.description, lang)}</p>
           </div>
           <div class="canister-footer">
-            <span class="canister-note">Auf Anfrage</span>
+            <span class="canister-note">${t('oil.onRequest')}</span>
             <button type="button" class="btn btn--secondary btn--sm" data-select-canister="${c.sizeL}">
-              Auswählen &amp; Anfragen
+              ${t('oil.selectBtn')}
             </button>
           </div>
         </article>
@@ -96,7 +118,7 @@ function renderCanisters() {
       updateStepperUI();
       updateMailPreview();
       document.getElementById('anfrage')?.scrollIntoView({ behavior: 'smooth' });
-      showToast(`${sizeL} Liter Kanister zur Anfrage hinzugefügt.`);
+      showToast(t('oil.addedToast', { size: sizeL }));
     });
   });
 }
@@ -104,6 +126,8 @@ function renderCanisters() {
 function renderYearTabs() {
   const tabsEl = document.getElementById('year-tabs');
   if (!tabsEl) return;
+
+  const lang = getLang();
 
   tabsEl.innerHTML = HARVESTS.map(
     (h) => `
@@ -114,7 +138,7 @@ function renderYearTabs() {
         aria-selected="${h.year === state.selectedYear}"
         data-year="${h.year}"
       >
-        ${h.label}
+        ${pickLocalized(h.label, lang)}
       </button>
     `
   ).join('');
@@ -132,6 +156,7 @@ function renderHarvestLab() {
   const container = document.getElementById('harvest-lab-container');
   if (!container) return;
 
+  const lang = getLang();
   const harvest = HARVESTS.find((h) => h.year === state.selectedYear) || HARVESTS[0];
   if (!harvest) return;
 
@@ -142,25 +167,25 @@ function renderHarvestLab() {
         <article class="lab-card">
           <div class="lab-card-top">
             <div>
-              <div class="lab-card-title">${item.title}</div>
-              <div class="lab-card-italian">${item.italianName}</div>
+              <div class="lab-card-title">${pickLocalized(item.title, lang)}</div>
+              <div class="lab-card-italian">${item.labName || item.italianName || ''}</div>
             </div>
-            <span class="lab-badge">${item.badge}</span>
+            <span class="lab-badge">${pickLocalized(item.badge, lang)}</span>
           </div>
 
           <div class="lab-value-row">
-            <span class="lab-value">${item.displayValue}</span>
-            <span class="lab-unit">${item.unit}</span>
+            <span class="lab-value">${pickLocalized(item.displayValue, lang)}</span>
+            <span class="lab-unit">${pickLocalized(item.unit, lang)}</span>
           </div>
 
           <div class="lab-meter">
             <div class="lab-meter-track">
               <div class="${fillClass}" style="width: ${Math.max(6, Math.min(100, item.barPercent))}%"></div>
             </div>
-            <span class="lab-benchmark">${item.benchmarkLabel}</span>
+            <span class="lab-benchmark">${pickLocalized(item.benchmarkLabel, lang)}</span>
           </div>
 
-          <p class="lab-explanation">${item.explanation}</p>
+          <p class="lab-explanation">${pickLocalized(item.explanation, lang)}</p>
         </article>
       `;
     })
@@ -169,46 +194,51 @@ function renderHarvestLab() {
   let lastCategory = '';
   const parameterRowsHtml = harvest.allParameters
     .map((p) => {
+      const cat = pickLocalized(p.category, lang);
       const groupRow =
-        p.category !== lastCategory
-          ? `<tr class="lab-group-row"><td colspan="6">${p.category}</td></tr>`
+        cat !== lastCategory
+          ? `<tr class="lab-group-row"><td colspan="6">${cat}</td></tr>`
           : '';
-      lastCategory = p.category;
-      const range = p.min === '–' && p.max === '–' ? 'Richtwert' : `${p.min} – ${p.max}`;
+      lastCategory = cat;
+      const range = p.min === '–' && p.max === '–' ? t('lab.refFallback') : `${p.min} – ${p.max}`;
+      const displayName = pickLocalized(p.displayName || p.germanName, lang);
       return `
         ${groupRow}
         <tr>
-          <td><strong>${p.germanName}</strong><br><span style="font-size:0.78rem;color:var(--ink-subtle)">${p.name}</span></td>
+          <td><strong>${displayName}</strong><br><span style="font-size:0.78rem;color:var(--ink-subtle)">${p.name}</span></td>
           <td class="num">${p.value}</td>
           <td>${p.unit}</td>
           <td>${range}</td>
-          <td style="color:var(--ink-muted)">${p.note}</td>
+          <td style="color:var(--ink-muted)">${pickLocalized(p.note, lang)}</td>
         </tr>
       `;
     })
     .join('');
 
+  const method = pickLocalized(harvest.method, lang);
+  const location = pickLocalized(harvest.location, lang);
+
   container.innerHTML = `
     <div class="harvest-meta-bar">
       <div>
-        <div class="meta-item-label">Analysedatum</div>
+        <div class="meta-item-label">${t('lab.metaDate')}</div>
         <div class="meta-item-value">${harvest.analysisDate}</div>
       </div>
       <div>
-        <div class="meta-item-label">Ölmühle &amp; Region</div>
+        <div class="meta-item-label">${t('lab.metaMill')}</div>
         <div class="meta-item-value">${harvest.mill}</div>
       </div>
       <div>
-        <div class="meta-item-label">Klassifizierung</div>
+        <div class="meta-item-label">${t('lab.metaClass')}</div>
         <div class="meta-item-value">${harvest.productClass}</div>
       </div>
       <div>
-        <div class="meta-item-label">Prüfverfahren · Charge</div>
-        <div class="meta-item-value">${harvest.method} · #${harvest.batchRef}</div>
+        <div class="meta-item-label">${t('lab.metaMethod')}</div>
+        <div class="meta-item-value">${method} · #${harvest.batchRef}</div>
       </div>
     </div>
 
-    <p class="harvest-summary-note">${harvest.summaryNote}</p>
+    <p class="harvest-summary-note">${pickLocalized(harvest.summaryNote, lang)}</p>
 
     <div class="lab-grid">
       ${highlightCardsHtml}
@@ -222,7 +252,7 @@ function renderHarvestLab() {
         aria-expanded="false"
         aria-controls="lab-accordion-panel"
       >
-        <span>Alle ${harvest.allParameters.length} Laborparameter der Analyse ${harvest.year} im Detail ansehen</span>
+        <span>${t('lab.accordionTrigger', { count: harvest.allParameters.length, year: harvest.year })}</span>
         <svg class="lab-accordion-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="6 9 12 15 18 9" />
         </svg>
@@ -232,11 +262,11 @@ function renderHarvestLab() {
         <table class="lab-table">
           <thead>
             <tr>
-              <th>Parameter</th>
-              <th>Messwert</th>
-              <th>Einheit</th>
-              <th>Referenz / Limit</th>
-              <th>Einordnung</th>
+              <th>${t('lab.thParam')}</th>
+              <th>${t('lab.thValue')}</th>
+              <th>${t('lab.thUnit')}</th>
+              <th>${t('lab.thLimit')}</th>
+              <th>${t('lab.thNote')}</th>
             </tr>
           </thead>
           <tbody>
@@ -244,7 +274,7 @@ function renderHarvestLab() {
           </tbody>
         </table>
         <p class="lab-privacy-note">
-          Hinweis: Alle Werte stammen direkt aus der offiziellen Laboruntersuchung (${harvest.method}, ${harvest.analysisDate}, ${harvest.location}). Zum Schutz privater Daten wird das Originaldokument nicht öffentlich hochgeladen.
+          ${t('lab.privacyNote', { method, date: harvest.analysisDate, location })}
         </p>
       </div>
     </div>
@@ -271,11 +301,11 @@ function renderInquirySteppers() {
     .map(
       (c) => `
         <div class="stepper-box">
-          <div class="stepper-title">${c.sizeL} Liter Kanister</div>
+          <div class="stepper-title">${t('inquiry.canisterLabel', { size: c.sizeL })}</div>
           <div class="stepper-controls">
-            <button type="button" class="stepper-btn" data-step="-1" data-size="${c.sizeL}" aria-label="${c.sizeL} Liter verringern">−</button>
+            <button type="button" class="stepper-btn" data-step="-1" data-size="${c.sizeL}" aria-label="${t('inquiry.decAria', { size: c.sizeL })}">−</button>
             <span class="stepper-count" id="stepper-count-${c.sizeL}">0</span>
-            <button type="button" class="stepper-btn" data-step="1" data-size="${c.sizeL}" aria-label="${c.sizeL} Liter erhöhen">+</button>
+            <button type="button" class="stepper-btn" data-step="1" data-size="${c.sizeL}" aria-label="${t('inquiry.incAria', { size: c.sizeL })}">+</button>
           </div>
         </div>
       `
@@ -312,7 +342,9 @@ function updateStepperUI() {
   const summary = document.getElementById('inquiry-total-summary');
   if (summary) {
     summary.textContent =
-      parts.length > 0 ? `${parts.join(' · ')} (gesamt ${totalLiters} Liter)` : 'Noch kein Kanister ausgewählt';
+      parts.length > 0
+        ? t('inquiry.summaryFormat', { parts: parts.join(' · '), total: totalLiters })
+        : t('inquiry.noneSelected');
   }
 }
 
@@ -333,7 +365,7 @@ function renderRecipients() {
     `
       <div class="recipient-pill">
         <span>${primary}</span>
-        <span class="recipient-tag">An</span>
+        <span class="recipient-tag">${t('inquiry.tagTo')}</span>
       </div>
     `,
     ...ccEntries.map(
@@ -350,6 +382,7 @@ function renderRecipients() {
 }
 
 function buildMailPayload() {
+  const lang = getLang();
   const name = document.getElementById('inq-name')?.value.trim() || '';
   const location = document.getElementById('inq-location')?.value.trim() || '';
   const note = document.getElementById('inq-message')?.value.trim() || '';
@@ -362,43 +395,44 @@ function buildMailPayload() {
     if (qty > 0) {
       const sub = qty * c.sizeL;
       totalLiters += sub;
-      orderLines.push(`- ${qty}× ${c.sizeL} Liter Kanister (${sub} L)`);
+      orderLines.push(t('inquiry.mailLine', { qty, size: c.sizeL, sub }));
     }
   }
 
-  const subject = `${SITE_CONFIG.contact.defaultSubjectPrefix} – ${SITE_CONFIG.brand.name}${
+  const subjectPrefix = pickLocalized(SITE_CONFIG.contact.defaultSubjectPrefix, lang);
+  const subject = `${subjectPrefix} – ${SITE_CONFIG.brand.name}${
     totalLiters > 0 ? ` (${totalLiters} L)` : ''
   }`;
 
   const bodyLines = [
-    `Hallo zusammen,`,
+    t('inquiry.mailGreeting'),
     '',
-    `ich interessiere mich für euer toskanisches Olivenöl (${SITE_CONFIG.brand.name}, Ernte 2026).`,
+    t('inquiry.mailIntro', { brand: SITE_CONFIG.brand.name }),
     ''
   ];
 
   if (orderLines.length > 0) {
-    bodyLines.push('Gewünschte Kanister:');
+    bodyLines.push(t('inquiry.mailSelectedHeader'));
     bodyLines.push(...orderLines);
-    bodyLines.push(`Gesamtmenge: ${totalLiters} Liter`);
+    bodyLines.push(t('inquiry.mailTotalLine', { total: totalLiters }));
     bodyLines.push('');
   } else {
-    bodyLines.push('Ich möchte mich vorab allgemein nach Verfügbarkeit und Preisen erkundigen.');
+    bodyLines.push(t('inquiry.mailGeneral'));
     bodyLines.push('');
   }
 
   if (note) {
-    bodyLines.push('Nachricht:');
+    bodyLines.push(t('inquiry.mailNoteHeader'));
     bodyLines.push(note);
     bodyLines.push('');
   }
 
-  bodyLines.push(`Name: ${name || '(bitte ergänzen)'}`);
+  bodyLines.push(t('inquiry.mailNameLine', { name: name || t('inquiry.mailNameMissing') }));
   if (location) {
-    bodyLines.push(`Ort / Telefon: ${location}`);
+    bodyLines.push(t('inquiry.mailLocationLine', { location }));
   }
   bodyLines.push('');
-  bodyLines.push('Herzliche Grüße');
+  bodyLines.push(t('inquiry.mailClosing'));
 
   const body = bodyLines.join('\n');
   const { primary, ccEntries } = getRecipients();
@@ -419,7 +453,7 @@ function updateMailPreview() {
   const preview = document.getElementById('mail-preview');
   if (!preview) return;
   const { subject, body } = buildMailPayload();
-  preview.textContent = `Betreff: ${subject}\n\n${body}`;
+  preview.textContent = `${t('inquiry.previewSubjectPrefix')} ${subject}\n\n${body}`;
 }
 
 function setupInquiryForm() {
@@ -435,13 +469,13 @@ function setupInquiryForm() {
     const nameInput = document.getElementById('inq-name');
     if (nameInput && !nameInput.value.trim()) {
       nameInput.focus();
-      showToast('Bitte gib kurz deinen Namen an.');
+      showToast(t('inquiry.toastNameRequired'));
       return;
     }
 
     const { mailtoUrl } = buildMailPayload();
     window.location.href = mailtoUrl;
-    showToast('E-Mail-Programm wird geöffnet …');
+    showToast(t('inquiry.toastOpeningMail'));
   });
 
   document.getElementById('copy-recipients-btn')?.addEventListener('click', async () => {
@@ -449,19 +483,19 @@ function setupInquiryForm() {
     const all = [primary, ...ccList].join(', ');
     try {
       await navigator.clipboard.writeText(all);
-      showToast('Empfängeradresse(n) kopiert.');
+      showToast(t('inquiry.toastRecipientsCopied'));
     } catch {
-      showToast(`Empfänger: ${all}`);
+      showToast(t('inquiry.toastRecipientsFallback', { all }));
     }
   });
 
   document.getElementById('copy-message-btn')?.addEventListener('click', async () => {
     const { subject, body } = buildMailPayload();
     try {
-      await navigator.clipboard.writeText(`Betreff: ${subject}\n\n${body}`);
-      showToast('Anfragetext in die Zwischenablage kopiert.');
+      await navigator.clipboard.writeText(`${t('inquiry.previewSubjectPrefix')} ${subject}\n\n${body}`);
+      showToast(t('inquiry.toastMessageCopied'));
     } catch {
-      showToast('Kopieren fehlgeschlagen – bitte Text aus der Vorschau markieren.');
+      showToast(t('inquiry.toastCopyFailed'));
     }
   });
 }
@@ -490,15 +524,21 @@ function setupRevealAnimations() {
   elements.forEach((el) => observer.observe(el));
 }
 
-function init() {
+function applyLanguage(isInitial = false) {
+  applyStaticTranslations();
   applyBrandConfig();
-  setupMobileNav();
-  renderCanisters();
+  renderCanisters(!isInitial);
   renderYearTabs();
   renderHarvestLab();
   renderInquirySteppers();
   renderRecipients();
   updateMailPreview();
+}
+
+function init() {
+  setupMobileNav();
+  setupLangSwitcher(() => applyLanguage(false));
+  applyLanguage(true);
   setupInquiryForm();
   setupRevealAnimations();
 }

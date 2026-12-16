@@ -1,0 +1,43 @@
+rules_version = '2';
+
+// ============================================================================
+// Firebase Cloud Firestore Sicherheitsregeln für das interne Familien-Portal
+//
+// Einrichtung in der Firebase Console:
+//   1. Firestore Database -> Rules öffnen
+//   2. Diese gesamten Regeln einfügen
+//   3. In `isFamilyMember()` alle erlaubten Familien-E-Mail-Adressen ergänzen
+//   4. Auf "Publish" / "Veröffentlichen" klicken
+// ============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isFamilyMember() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email_verified != null
+        && request.auth.token.email in [
+          'lia.schmid98@gmail.com'
+          // Weitere Familienmitglieder hier als kommagetrennte E-Mails ergänzen:
+          // , 'familie@beispiel.de'
+        ];
+    }
+
+    match /harvest_logs/{docId} {
+      allow read, write: if isFamilyMember();
+    }
+
+    match /sales/{docId} {
+      allow read, write: if isFamilyMember();
+    }
+
+    match /expenses/{docId} {
+      allow read, write: if isFamilyMember();
+    }
+
+    // Alles andere standardmäßig sperren
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

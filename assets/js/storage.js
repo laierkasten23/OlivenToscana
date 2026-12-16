@@ -1,7 +1,10 @@
 import { SITE_CONFIG } from './config.js';
+import { t } from './i18n.js';
 
 const LOCAL_DATA_KEY = 'oliven_toscana_portal_data_v1';
 const LOCAL_SESSION_KEY = 'oliven_toscana_local_auth_v1';
+
+const FIREBASE_CDN_VERSION = '11.1.0';
 
 const DEFAULT_LOCAL_DATA = {
   harvest_logs: [
@@ -23,19 +26,48 @@ const DEFAULT_LOCAL_DATA = {
   expenses: []
 };
 
-let supabaseClient = null;
+let firebaseCtxPromise = null;
 
-export function isSupabaseConfigured() {
-  return Boolean(SITE_CONFIG.supabase?.url?.trim() && SITE_CONFIG.supabase?.anonKey?.trim());
+export function isFirebaseConfigured() {
+  const fb = SITE_CONFIG.firebase;
+  return Boolean(fb?.apiKey?.trim() && fb?.authDomain?.trim() && fb?.projectId?.trim());
 }
 
-async function getSupabaseClient() {
-  if (!isSupabaseConfigured()) return null;
-  if (supabaseClient) return supabaseClient;
+export function isCloudConfigured() {
+  return isFirebaseConfigured();
+}
 
-  const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-  supabaseClient = createClient(SITE_CONFIG.supabase.url.trim(), SITE_CONFIG.supabase.anonKey.trim());
-  return supabaseClient;
+async function getFirebaseContext() {
+  if (!isFirebaseConfigured()) return null;
+  if (firebaseCtxPromise) return firebaseCtxPromise;
+
+  firebaseCtxPromise = (async () => {
+    const base = `https://www.gstatic.com/firebasejs/${FIREBASE_CDN_VERSION}`;
+    const [appMod, authMod, fsMod] = await Promise.all([
+      import(`${base}/firebase-app.js`),
+      import(`${base}/firebase-auth.js`),
+      import(`${base}/firebase-firestore.js`)
+    ]);
+
+    const fbConfig = {
+      apiKey: SITE_CONFIG.firebase.apiKey.trim(),
+      authDomain: SITE_CONFIG.firebase.authDomain.trim(),
+      projectId: SITE_CONFIG.firebase.projectId.trim(),
+      ...(SITE_CONFIG.firebase.appId?.trim() ? { appId: SITE_CONFIG.firebase.appId.trim() } : {})
+    };
+
+    const existingApps = appMod.getApps();
+    const app = existingApps.length ? existingApps[0] : appMod.initializeApp(fbConfig);
+    const auth = authMod.getAuth(app);
+    const db = fsMod.getFirestore(app);
+
+    return { app, auth, db, authMod, fsMod };
+  })().catch((err) => {
+    firebaseCtxPromise = null;
+    throw err;
+  });
+
+  return firebaseCtxPromise;
 }
 
 const memoryStore = {
@@ -167,6 +199,29 @@ function generateId() {
   return `id-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
+function stripUndefined(obj) {
+  const clean = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (v !== undefined) clean[k] = v;
+  }
+  return clean;
+}
+
+function sortRecords(harvests, sales, expenses) {
+  const cmpStrDesc = (a, b) => String(b ?? '').localeCompare(String(a ?? ''));
+  return {
+    harvest_logs: [...harvests].sort(
+      (a, b) => (Number(b.year) || 0) - (Number(a.year) || 0) || cmpStrDesc(a.harvest_date, b.harvest_date)
+    ),
+    sales: [...sales].sort(
+      (a, b) => cmpStrDesc(a.sale_date, b.sale_date) || cmpStrDesc(a.created_at, b.created_at)
+    ),
+    expenses: [...expenses].sort(
+      (a, b) => cmpStrDesc(a.expense_date, b.expense_date) || cmpStrDesc(a.created_at, b.created_at)
+    )
+  };
+}
+
 function readLocalData() {
   const raw = safeStorageGet('local', LOCAL_DATA_KEY);
   if (!raw) {
@@ -193,11 +248,22 @@ function writeLocalData(data) {
 }
 
 export async function getSession() {
-  if (isSupabaseConfigured()) {
-    const client = await getSupabaseClient();
-    const { data, error } = await client.auth.getSession();
-    if (error) throw error;
-    return data.session ? { mode: 'supabase', userEmail: data.session.user?.email || 'Familie' } : null;
+  if (isFirebaseConfigured()) {
+    const { auth, authMod } = await getFirebaseContext();
+    const user = await new Promise((resolve, reject) => {
+      const unsubscribe = authMod.onAuthStateChanged(
+        auth,
+        (u) => {
+          unsubscribe();
+          resolve(u);
+        },
+        (err) => {
+          unsubscribe();
+          reject(err);
+        }
+      );
+    });
+    return user ? { mode: 'firebase', userEmail: user.email || 'Familie' } : null;
   }
 
   const authed = safeStorageGet('session', LOCAL_SESSION_KEY) === 'true';
@@ -205,49 +271,41 @@ export async function getSession() {
 }
 
 export async function signIn({ email, password }) {
-  if (isSupabaseConfigured()) {
-    const client = await getSupabaseClient();
-    const { data, error } = await client.auth.signInWithPassword({ email, password });
-    if (error) throw error;
-    return { mode: 'supabase', userEmail: data.user?.email || email };
+  if (isFirebaseConfigured()) {
+    const { auth, authMod } = await getFirebaseContext();
+    const cred = await authMod.signInWithEmailAndPassword(auth, email, password);
+    return { mode: 'firebase', userEmail: cred.user?.email || email };
   }
 
   const expectedHash = (SITE_CONFIG.localDemo?.passcodeSha256 || '').trim().toLowerCase();
   const actualHash = await sha256Hex((password || '').trim());
   if (!expectedHash || actualHash !== expectedHash) {
-    throw new Error('Passwort stimmt nicht. Standard im Lokal-Modus ist "toscana2026".');
+    throw new Error(t('portal.wrongPasscode'));
   }
   safeStorageSet('session', LOCAL_SESSION_KEY, 'true');
   return { mode: 'local', userEmail: 'Lokal-Modus' };
 }
 
 export async function signOut() {
-  if (isSupabaseConfigured()) {
-    const client = await getSupabaseClient();
-    await client.auth.signOut();
+  if (isFirebaseConfigured()) {
+    const { auth, authMod } = await getFirebaseContext();
+    await authMod.signOut(auth);
     return;
   }
   safeStorageRemove('session', LOCAL_SESSION_KEY);
 }
 
 export async function loadAllRecords() {
-  if (isSupabaseConfigured()) {
-    const client = await getSupabaseClient();
-    const [harvestRes, salesRes, expensesRes] = await Promise.all([
-      client.from('harvest_logs').select('*').order('year', { ascending: false }).order('harvest_date', { ascending: false }),
-      client.from('sales').select('*').order('sale_date', { ascending: false }).order('created_at', { ascending: false }),
-      client.from('expenses').select('*').order('expense_date', { ascending: false }).order('created_at', { ascending: false })
+  if (isFirebaseConfigured()) {
+    const { db, fsMod } = await getFirebaseContext();
+    const [harvestSnap, salesSnap, expensesSnap] = await Promise.all([
+      fsMod.getDocs(fsMod.collection(db, 'harvest_logs')),
+      fsMod.getDocs(fsMod.collection(db, 'sales')),
+      fsMod.getDocs(fsMod.collection(db, 'expenses'))
     ]);
 
-    if (harvestRes.error) throw harvestRes.error;
-    if (salesRes.error) throw salesRes.error;
-    if (expensesRes.error) throw expensesRes.error;
-
-    return {
-      harvest_logs: harvestRes.data || [],
-      sales: salesRes.data || [],
-      expenses: expensesRes.data || []
-    };
+    const mapSnap = (snap) => snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+    return sortRecords(mapSnap(harvestSnap), mapSnap(salesSnap), mapSnap(expensesSnap));
   }
 
   return readLocalData();
@@ -255,27 +313,30 @@ export async function loadAllRecords() {
 
 export async function upsertRecord(table, payload) {
   if (!['harvest_logs', 'sales', 'expenses'].includes(table)) {
-    throw new Error(`Unbekannte Tabelle: ${table}`);
+    throw new Error(t('portal.unknownTable', { table }));
   }
 
-  if (isSupabaseConfigured()) {
-    const client = await getSupabaseClient();
-    const clean = { ...payload };
-    if (!clean.id) delete clean.id;
+  if (isFirebaseConfigured()) {
+    const { db, fsMod } = await getFirebaseContext();
+    const { id, ...rest } = payload;
+    const fields = stripUndefined(rest);
 
-    const { data, error } = clean.id
-      ? await client.from(table).update(clean).eq('id', clean.id).select().single()
-      : await client.from(table).insert(clean).select().single();
+    if (id) {
+      const docRef = fsMod.doc(db, table, String(id));
+      await fsMod.setDoc(docRef, fields, { merge: true });
+      return { id: String(id), ...fields };
+    }
 
-    if (error) throw error;
-    return data;
+    fields.created_at = fields.created_at || new Date().toISOString();
+    const createdRef = await fsMod.addDoc(fsMod.collection(db, table), fields);
+    return { id: createdRef.id, ...fields };
   }
 
   const db = readLocalData();
   const nowIso = new Date().toISOString();
   if (payload.id) {
     const idx = db[table].findIndex((item) => item.id === payload.id);
-    const updated = { ...db[table][idx], ...payload };
+    const updated = { ...(idx >= 0 ? db[table][idx] : {}), ...payload };
     if (idx >= 0) {
       db[table][idx] = updated;
     } else {
@@ -293,13 +354,12 @@ export async function upsertRecord(table, payload) {
 
 export async function deleteRecord(table, id) {
   if (!['harvest_logs', 'sales', 'expenses'].includes(table)) {
-    throw new Error(`Unbekannte Tabelle: ${table}`);
+    throw new Error(t('portal.unknownTable', { table }));
   }
 
-  if (isSupabaseConfigured()) {
-    const client = await getSupabaseClient();
-    const { error } = await client.from(table).delete().eq('id', id);
-    if (error) throw error;
+  if (isFirebaseConfigured()) {
+    const { db, fsMod } = await getFirebaseContext();
+    await fsMod.deleteDoc(fsMod.doc(db, table, String(id)));
     return;
   }
 
@@ -313,37 +373,43 @@ export async function importBackupBundle(bundle, { replace = false } = {}) {
   const validSales = Array.isArray(bundle?.sales) ? bundle.sales : [];
   const validExpenses = Array.isArray(bundle?.expenses) ? bundle.expenses : [];
 
-  if (isSupabaseConfigured()) {
-    const client = await getSupabaseClient();
-    const stripMeta = (row) => {
-      const copy = { ...row };
-      if (!replace || !copy.id || String(copy.id).startsWith('seed-') || String(copy.id).startsWith('id-')) {
-        delete copy.id;
-      }
-      delete copy.created_at;
-      return copy;
-    };
+  if (isFirebaseConfigured()) {
+    const { db, fsMod } = await getFirebaseContext();
 
     if (replace) {
-      await Promise.all([
-        client.from('harvest_logs').delete().neq('year', -1),
-        client.from('sales').delete().neq('year', -1),
-        client.from('expenses').delete().neq('year', -1)
+      const snaps = await Promise.all([
+        fsMod.getDocs(fsMod.collection(db, 'harvest_logs')),
+        fsMod.getDocs(fsMod.collection(db, 'sales')),
+        fsMod.getDocs(fsMod.collection(db, 'expenses'))
       ]);
+      const deletions = [];
+      for (const snap of snaps) {
+        for (const d of snap.docs) {
+          deletions.push(fsMod.deleteDoc(d.ref));
+        }
+      }
+      await Promise.all(deletions);
     }
 
-    if (validHarvests.length) {
-      const { error } = await client.from('harvest_logs').insert(validHarvests.map(stripMeta));
-      if (error) throw error;
-    }
-    if (validSales.length) {
-      const { error } = await client.from('sales').insert(validSales.map(stripMeta));
-      if (error) throw error;
-    }
-    if (validExpenses.length) {
-      const { error } = await client.from('expenses').insert(validExpenses.map(stripMeta));
-      if (error) throw error;
-    }
+    const writeRows = async (table, rows) => {
+      const writes = rows.map((row) => {
+        const { id, ...rest } = row;
+        const fields = stripUndefined(rest);
+        fields.created_at = fields.created_at || new Date().toISOString();
+        const docId = id ? String(id).trim() : '';
+        if (docId && !docId.includes('/')) {
+          return fsMod.setDoc(fsMod.doc(db, table, docId), fields, { merge: true });
+        }
+        return fsMod.addDoc(fsMod.collection(db, table), fields);
+      });
+      await Promise.all(writes);
+    };
+
+    await Promise.all([
+      writeRows('harvest_logs', validHarvests),
+      writeRows('sales', validSales),
+      writeRows('expenses', validExpenses)
+    ]);
     return;
   }
 

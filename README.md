@@ -25,26 +25,20 @@ Alle zentralen Einstellungen liegen in **[assets/js/config.js](./assets/js/confi
 
 ---
 
-## 3. Eigene Fotos austauschen
+## 3. Eigene Fotos
 
-Die aktuellen Bilder liegen in **`assets/images/`**:
-- `hero-tuscany.png` (Hero-Panorama)
-- `harvest-olives.png` (Ernte-Geschichte)
-- `oil-pour.png` (Öl-Präsentation)
-- `canisters.png` (Kanister-Übersicht)
-
-Du kannst jedes dieser Bilder einfach durch eigene Fotos mit demselben Dateinamen ersetzen.
+Die optimierten Bilder liegen in **`assets/images/`** (u. a. `hero-casentino.jpg`, `harvest-olives-wood.jpg`, `grove-*.jpg`, `oil-pour.png`, `canisters.png`). Unbearbeitete Originalfotos bleiben lokal in `Originale/` (via `.gitignore` ausgeschlossen).
 
 ---
 
-## 4. Internes Portal: Lokal-Modus vs. Supabase Live-Sync
+## 4. Internes Portal: Lokal-Modus vs. Firebase Live-Sync
 
-Standardmäßig läuft `intern.html` sofort im **Lokal-Modus** (Browser-Speicher + JSON-Backup; Standard-Passwort `toscana2026`). Damit die gesamte Familie von verschiedenen Handys/Computern gleichzeitig auf denselben Datenstand zugreifen kann, empfiehlt sich **Supabase** (kostenloser Tarif):
+Standardmäßig läuft `intern.html` sofort im **Lokal-Modus** (Browser-Speicher + JSON-Backup; Standard-Passwort `toscana2026`). Damit die gesamte Familie von verschiedenen Handys/Computern gleichzeitig auf denselben Datenstand zugreifen kann – und die Datenbank auch nach mehreren Monaten Inaktivität **nicht pausiert** wird –, nutzt das Portal **Firebase (kostenloser Spark-Tarif: Authentication + Cloud Firestore)**:
 
-1. Auf [supabase.com](https://supabase.com) ein kostenloses Projekt anlegen.
-2. Im Supabase Dashboard unter **SQL Editor** den gesamten Inhalt von **[supabase/schema.sql](./supabase/schema.sql)** ausführen (legt `harvest_logs`, `sales`, `expenses` inkl. Row Level Security nur für eingeloggte Nutzer an).
-3. Unter **Authentication → Users → Add user** die E-Mail-Adressen + Passwörter der Familienmitglieder anlegen.
-4. Unter **Project Settings → API** die `Project URL` und den `anon public` Key kopieren und in **[assets/js/config.js](./assets/js/config.js)** unter `supabase.url` und `supabase.anonKey` eintragen.
+1. Auf [console.firebase.google.com](https://console.firebase.google.com) ein kostenloses Projekt anlegen (Spark-Tarif, ohne Kreditkarte).
+2. Unter **Authentication → Sign-in method** die Methode **E-Mail/Passwort** aktivieren und unter **Users** die E-Mail-Adressen + Passwörter der Familienmitglieder anlegen.
+3. Unter **Firestore Database** eine Datenbank (z. B. `eur3` / Europa) anlegen, in den Tab **Rules** wechseln, den Inhalt von **[firebase/firestore.rules](./firebase/firestore.rules)** einfügen (dort alle erlaubten Familien-E-Mails ergänzen) und auf **Publish** klicken.
+4. Unter **Project Settings → Your apps → Web (`</>`)** eine Web-App registrieren und `apiKey`, `authDomain`, `projectId` und `appId` in **[assets/js/config.js](./assets/js/config.js)** unter `firebase` eintragen.
 
 ---
 
