@@ -1,4 +1,4 @@
-# Familien-Olivenöl Toskana — Website & Internes Portal
+# Olio Barone & Brigante — Website & Internes Portal
 
 Eine ästhetische, statische Website für **GitHub Pages** ohne Build-Schritt:
 - **Öffentliche Seite (`index.html`)**: Geschichte eurer ersten Ernte, Kanister-Auswahl (1 L, 2 L, 5 L), verständlich erklärte Laborwerte aus eurem Zertifikat (ohne das Originaldokument zu veröffentlichen) und direkte E-Mail-Anfrage (`mailto:` mit Hauptadresse + optionalen CC-Adressen).
@@ -27,7 +27,7 @@ Alle zentralen Einstellungen liegen in **[assets/js/config.js](./assets/js/confi
 
 ## 3. Eigene Fotos
 
-Die optimierten Bilder liegen in **`assets/images/`** (u. a. `hero-casentino.jpg`, `harvest-olives-wood.jpg`, `grove-*.jpg`, `oil-pour.png`, `canisters.png`). Unbearbeitete Originalfotos bleiben lokal in `Originale/` (via `.gitignore` ausgeschlossen).
+Die optimierten Bilder liegen in **`assets/images/`** (u. a. `hero-casentino.jpg`, `harvest-olives-wood.jpg`, `grove-*.jpg`, `oil-pour.png`, `canisters.png`, `emblem.png`, `etikett-2026.png`, `favicon.png`). Unbearbeitete Originalfotos bleiben lokal in `Originale/` (via `.gitignore` ausgeschlossen).
 
 ---
 

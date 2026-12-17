@@ -1,5 +1,6 @@
 .DS_Store
 Thumbs.db
+~$*
 _site/
 
 # Optional: Wenn das GitHub-Repository selbst öffentlich ist und auch im Repo

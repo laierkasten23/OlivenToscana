@@ -9,8 +9,8 @@
  */
 export const SITE_CONFIG = {
   brand: {
-    // Platzhalter-Name bis ihr euren Wunschnamen gewählt habt – einfach hier ändern:
-    name: 'Olio di Famiglia',
+    // Offizieller Markenname (wird automatisch auf der gesamten Website übernommen):
+    name: 'Olio Barone & Brigante',
     subtitle: {
       de: 'Olio Extravergine di Oliva · Casentino',
       it: 'Olio Extravergine di Oliva · Casentino',

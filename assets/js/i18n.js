@@ -22,7 +22,7 @@ export const TRANSLATIONS = {
 
     'meta.titleSuffix': 'Olivenöl EVO aus dem Casentino · Toskana',
     'meta.description':
-      'Unser erstes kaltgepresstes Familien-Olivenöl Extra Vergine aus Pieve Pontenano im Casentino (Toskana). Erste Ernte 2026: ca. 110 Liter im 1-, 2- und 5-Liter-Kanister auf Anfrage.',
+      'Olio Barone & Brigante – unser erstes kaltgepresstes Familien-Olivenöl Extra Vergine aus Pieve Pontenano im Casentino (Toskana). Erste Ernte 2026: ca. 110 Liter im 1-, 2- und 5-Liter-Kanister auf Anfrage.',
 
     'hero.imageAlt': 'Unser Olivenhain in Pieve Pontenano vor den bewaldeten Hügeln des Casentino',
     'hero.title': 'Reines Olivenöl aus unseren eigenen Bäumen.',
@@ -80,12 +80,19 @@ export const TRANSLATIONS = {
     'oil.card2Title': 'Warum Kanister?',
     'oil.card2Text':
       'Licht und Sauerstoff sind die größten Feinde von gutem Olivenöl. Unsere 1-, 2- und 5-Liter-Kanister schützen das Öl vollständig vor UV-Strahlung. Tipp: Zuhause einfach eine kleine dunkle Glasflasche für den Alltag nachfüllen und den Kanister kühl und dunkel lagern.',
-    'oil.card2Alt': 'Minimalistische Olivenöl-Kanister in 5 Liter, 2 Liter und 1 Liter Größe auf einem toskanischen Steintisch',
+    'oil.card2Alt': 'Dunkelgrüne Olivenöl-Kanister von Olio Barone & Brigante in 5 Liter, 2 Liter und 1 Liter Größe auf einem toskanischen Steintisch',
     'oil.canistersAria': 'Verfügbare Kanistergrößen',
     'oil.onRequest': 'Auf Anfrage',
     'oil.selectBtn': 'Auswählen & Anfragen',
     'oil.addedToast': '{size} Liter Kanister zur Anfrage hinzugefügt.',
     'oil.sizeUnit': 'Liter',
+
+    'label.eyebrow': 'Unser Etikett · Ernte 2026',
+    'label.title': 'Krone, Olivenzweig und volle Transparenz.',
+    'label.text':
+      'Jeder Kanister trägt unser klassisches Jahrgangsetikett von Olio Barone & Brigante – mit Herkunft Pieve Pontenano, dem Frantoio Borgo Ricasoli und den wichtigsten Laborwerten der Ernte 2026 direkt auf einen Blick.',
+    'label.meta': 'Raccolta 2026 · Pievepontenano · Acidità 0,10 % · Polifenoli 386 mg/kg',
+    'label.imageAlt': 'Etikett Olio Barone & Brigante – Raccolta 2026, Pieve Pontenano, Toscana',
 
     'lab.eyebrow': 'Geprüfte Qualität',
     'lab.title': 'Unsere Laborwerte – verständlich erklärt.',
@@ -343,7 +350,7 @@ export const TRANSLATIONS = {
 
     'meta.titleSuffix': 'Olio EVO dal Casentino · Toscana',
     'meta.description':
-      'Il nostro primo Olio Extravergine di Oliva di famiglia spremuto a freddo a Pieve Pontenano nel Casentino (Toscana). Prima raccolta 2026: ca. 110 litri in lattine da 1, 2 e 5 litri su richiesta.',
+      'Olio Barone & Brigante – il nostro primo Olio Extravergine di Oliva di famiglia spremuto a freddo a Pieve Pontenano nel Casentino (Toscana). Prima raccolta 2026: ca. 110 litri in lattine da 1, 2 e 5 litri su richiesta.',
 
     'hero.imageAlt': 'Il nostro uliveto a Pieve Pontenano davanti alle colline boscose del Casentino',
     'hero.title': 'Olio puro dai nostri ulivi di famiglia.',
@@ -401,12 +408,19 @@ export const TRANSLATIONS = {
     'oil.card2Title': 'Perché la lattina?',
     'oil.card2Text':
       'Luce e ossigeno sono i principali nemici dell’olio buono. Le nostre lattine da 1, 2 e 5 litri proteggono completamente dai raggi UV. Consiglio: a casa basta travasare in una piccola bottiglia di vetro scuro per l’uso quotidiano e conservare la lattina al fresco e al buio.',
-    'oil.card2Alt': 'Lattine minimaliste di olio d’oliva da 5 litri, 2 litri e 1 litro su un tavolo in pietra toscana',
+    'oil.card2Alt': 'Lattine verde scuro di Olio Barone & Brigante da 5 litri, 2 litri e 1 litro su un tavolo in pietra toscana',
     'oil.canistersAria': 'Formati disponibili',
     'oil.onRequest': 'Su richiesta',
     'oil.selectBtn': 'Seleziona & Richiedi',
     'oil.addedToast': 'Lattina da {size} L aggiunta alla richiesta.',
     'oil.sizeUnit': 'Litri',
+
+    'label.eyebrow': 'La nostra etichetta · Raccolta 2026',
+    'label.title': 'Corona, ramo d’ulivo e piena trasparenza.',
+    'label.text':
+      'Ogni lattina porta la nostra etichetta classica Olio Barone & Brigante – con origine Pieve Pontenano, molitura al Frantoio Borgo Ricasoli e i principali valori di laboratorio della raccolta 2026 a colpo d’occhio.',
+    'label.meta': 'Raccolta 2026 · Pievepontenano · Acidità 0,10 % · Polifenoli 386 mg/kg',
+    'label.imageAlt': 'Etichetta Olio Barone & Brigante – Raccolta 2026, Pieve Pontenano, Toscana',
 
     'lab.eyebrow': 'Qualità certificata',
     'lab.title': 'I nostri valori di laboratorio – spiegati in modo chiaro.',
@@ -664,7 +678,7 @@ export const TRANSLATIONS = {
 
     'meta.titleSuffix': 'Extra Virgin Olive Oil from Casentino · Tuscany',
     'meta.description':
-      'Our first cold-pressed family Extra Virgin Olive Oil from Pieve Pontenano in Casentino (Tuscany). First harvest 2026: approx. 110 liters in 1, 2, and 5 liter tins on request.',
+      'Olio Barone & Brigante – our first cold-pressed family Extra Virgin Olive Oil from Pieve Pontenano in Casentino (Tuscany). First harvest 2026: approx. 110 liters in 1, 2, and 5 liter tins on request.',
 
     'hero.imageAlt': 'Our olive grove in Pieve Pontenano overlooking the wooded hills of Casentino',
     'hero.title': 'Pure olive oil from our own family trees.',
@@ -722,12 +736,19 @@ export const TRANSLATIONS = {
     'oil.card2Title': 'Why tins?',
     'oil.card2Text':
       'Light and oxygen are the biggest enemies of great olive oil. Our 1, 2, and 5 liter tins completely block UV radiation. Tip: decant into a small dark glass bottle for daily kitchen use and keep the tin in a cool, dark cupboard.',
-    'oil.card2Alt': 'Minimalist olive oil tins in 5 liter, 2 liter, and 1 liter sizes on a Tuscan stone table',
+    'oil.card2Alt': 'Dark green Olio Barone & Brigante olive oil tins in 5 liter, 2 liter, and 1 liter sizes on a Tuscan stone table',
     'oil.canistersAria': 'Available tin sizes',
     'oil.onRequest': 'On request',
     'oil.selectBtn': 'Select & Request',
     'oil.addedToast': '{size} liter tin added to your request.',
     'oil.sizeUnit': 'Liters',
+
+    'label.eyebrow': 'Our label · 2026 Harvest',
+    'label.title': 'Crown, olive branch, and full transparency.',
+    'label.text':
+      'Every tin carries our classic Olio Barone & Brigante vintage label – showing its Pieve Pontenano origin, Frantoio Borgo Ricasoli pressing, and key 2026 laboratory metrics at a glance.',
+    'label.meta': 'Raccolta 2026 · Pievepontenano · Acidità 0,10 % · Polifenoli 386 mg/kg',
+    'label.imageAlt': 'Olio Barone & Brigante label – Raccolta 2026, Pieve Pontenano, Toscana',
 
     'lab.eyebrow': 'Certified quality',
     'lab.title': 'Our lab results – clearly explained.',
