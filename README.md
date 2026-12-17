@@ -42,7 +42,42 @@ Standardmäßig läuft `intern.html` sofort im **Lokal-Modus** (Browser-Speicher
 
 ---
 
-## 5. Auf GitHub Pages veröffentlichen
+## 5. Neues Familienmitglied hinzufügen (Step-by-Step)
+
+Damit eine weitere Person sowohl **E-Mail-Anfragen in Kopie (CC)** erhält als auch im **internen Portal (`intern.html`) alle gemeinsamen Daten sieht**, sind immer diese **3 Schritte** nötig:
+
+1. **Firebase Authentication (Login-Konto anlegen)**:
+   - In der [Firebase Console](https://console.firebase.google.com) das Projekt **`olives-b8d8f`** öffnen.
+   - Links auf **Build → Authentication → Users → Add user** klicken und **E-Mail + Passwort** anlegen.
+   - *(Hinweis: Damit kann sich die Person anmelden, sieht aber noch keine Daten – dafür ist Schritt 2 zwingend nötig.)*
+2. **Firestore Security Rules (Datenzugriff freischalten)**:
+   - In der Firebase Console auf **Build → Firestore Database → Rules** wechseln.
+   - In `isFamilyMember()` die E-Mail-Adresse (in **Kleinbuchstaben**, kommagetrennt) ergänzen:
+     ```javascript
+     && request.auth.token.email in [
+       'lia.schmid98@gmail.com',
+       'valerieeberhard@yahoo.de'
+     ];
+     ```
+   - Oben auf **Publish** klicken!
+   - *(Dieselbe Änderung am besten auch in **[firebase/firestore.rules](./firebase/firestore.rules)** im Repo nachziehen – Git allein veröffentlicht die Rules aber **nicht** automatisch in Firebase.)*
+3. **E-Mail-Empfänger (CC) & Anzeige im Portal (`assets/js/config.js`)**:
+   - In **[assets/js/config.js](./assets/js/config.js)** unter `contact.additionalEmails` den Eintrag mit `enabled: true` hinzufügen, z. B.:
+     ```javascript
+     { label: 'Valerie (CC)', email: 'valerieeberhard@yahoo.de', enabled: true }
+     ```
+   - Änderungen committen und auf `main` pushen; sobald der GitHub-Actions-Deploy durchgelaufen ist, im Browser einen Hard-Reload (`Cmd + Shift + R`) machen.
+
+### Daten in Firebase ansehen & prüfen
+- In der Firebase Console unter **Build → Firestore Database → Data** liegen die drei gemeinsamen Collections, auf die alle freigeschalteten Familienmitglieder gemeinsam zugreifen:
+  - **`harvest_logs`** (Ernte & Resa)
+  - **`sales`** (Verkäufe & Mengen)
+  - **`expenses`** (Kosten & Ausgaben)
+- Falls die Collections noch leer sind, obwohl du lokal bereits Einträge hattest, wurden diese im **Lokal-Modus** nur in deinem Browser gespeichert: In `intern.html` (wenn oben `Live-Sync (...)` steht) unter **E-Mail & Backup → Backup importieren** dein `.json`-Backup einspielen, um die Daten nach Firebase zu übertragen.
+
+---
+
+## 6. Auf GitHub Pages veröffentlichen
 
 1. Dieses Projekt in ein GitHub-Repository (Branch `main`) pushen.
    *(Tipp: Wenn das Repo öffentlich sein soll, das `#` vor `Zertifikate/` in `.gitignore` entfernen, damit die Original-Zertifikate nur lokal bleiben.)*

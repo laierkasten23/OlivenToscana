@@ -17,8 +17,9 @@ service cloud.firestore {
         && request.auth.token.email != null
         && request.auth.token.email_verified != null
         && request.auth.token.email in [
-          'lia.schmid98@gmail.com'
-          // Weitere Familienmitglieder hier als kommagetrennte E-Mails ergänzen:
+          'lia.schmid98@gmail.com',
+          'valerieeberhard@yahoo.de'
+          // Weitere Familienmitglieder hier als kommagetrennte Kleinbuchstaben-E-Mails ergänzen:
           // , 'familie@beispiel.de'
         ];
     }

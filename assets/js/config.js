@@ -39,9 +39,9 @@ export const SITE_CONFIG = {
 
     // Optionale weitere Empfänger (CC). Auf `enabled: true` setzen, um sie automatisch in jede Anfrage einzuschließen:
     additionalEmails: [
-      { label: 'Familie (CC)', email: 'familie@beispiel.de', enabled: false },
-      { label: 'Mit-Organisator (CC)', email: 'kontakt2@beispiel.de', enabled: false },
       { label: 'Valerie (CC)', email: 'valerieeberhard@yahoo.de', enabled: true }
+      // Weitere Familienmitglieder nach Bedarf ergänzen:
+      // , { label: 'Name (CC)', email: 'name@beispiel.de', enabled: true }
     ],
 
     defaultSubjectPrefix: {

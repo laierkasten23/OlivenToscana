@@ -485,14 +485,16 @@ function renderSettingsPanel() {
   if (list) {
     const items = [
       `<div class="recipient-pill"><span>${escapeHtml(SITE_CONFIG.contact.primaryEmail)}</span><span class="recipient-tag">${escapeHtml(t('portal.tagPrimary'))}</span></div>`,
-      ...(SITE_CONFIG.contact.additionalEmails || []).map(
-        (c) => `
+      ...(SITE_CONFIG.contact.additionalEmails || [])
+        .filter((c) => c?.email?.trim())
+        .map(
+          (c) => `
           <div class="recipient-pill">
-            <span>${escapeHtml(c.email)} (${escapeHtml(c.label)})</span>
+            <span>${escapeHtml(c.email.trim())}${c.label ? ` (${escapeHtml(c.label)})` : ''}</span>
             <span class="recipient-tag">${escapeHtml(c.enabled ? t('portal.tagActiveCc') : t('portal.tagInactive'))}</span>
           </div>
         `
-      )
+        )
     ];
     list.innerHTML = items.join('');
   }
@@ -700,14 +702,16 @@ function applyPortalLanguage() {
 async function refreshData() {
   try {
     portalState.records = await loadAllRecords();
+  } catch (err) {
+    portalState.records = { harvest_logs: [], sales: [], expenses: [] };
+    showToast(t('portal.loadFailedToast', { error: err.message }));
+  } finally {
     populateYearFilter();
     renderKpis();
     renderSalesTable();
     renderExpensesTable();
     renderHarvestsTable();
     renderSettingsPanel();
-  } catch (err) {
-    showToast(t('portal.loadFailedToast', { error: err.message }));
   }
 }
 
@@ -716,6 +720,7 @@ async function showDashboard(session) {
   resetSaleForm();
   resetExpenseForm();
   resetHarvestForm();
+  renderSettingsPanel();
   await refreshData();
   updateModePill();
 

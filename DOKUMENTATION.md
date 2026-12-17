@@ -297,9 +297,14 @@ erDiagram
 
 ### 6.3 Markenname, E-Mail-Empfänger oder Kanister ändern
 
-Alle Anpassungen erfolgen direkt in `assets/js/config.js`:
+Alle Anpassungen für die Website erfolgen in `assets/js/config.js`:
 - **Name**: `brand.name` ändern (übernimmt sich automatisch auf der Startseite, im Browser-Tab, im Footer, im E-Mail-Betreff und im internen Portal).
-- **Zusätzliche E-Mail-Empfänger (CC)**: Unter `contact.additionalEmails` weitere Adressen eintragen und `enabled: true` setzen.
+- **Zusätzliche E-Mail-Empfänger (CC)**: Unter `contact.additionalEmails` weitere Adressen eintragen und `enabled: true` setzen (erscheinen dann auf der Startseite im Empfänger-Kasten und im internen Portal unter *E-Mail & Backup → Aktive E-Mail-Empfänger*).
+- **Neues Familienmitglied komplett einrichten (3 Schritte)**:
+  1. **Firebase Authentication**: In der Firebase Console (`olives-b8d8f`) unter **Build → Authentication → Users → Add user** E-Mail und Passwort anlegen *(ermöglicht nur den Login)*.
+  2. **Firestore Security Rules**: Unter **Build → Firestore Database → Rules** die E-Mail in Kleinbuchstaben in `isFamilyMember()` ergänzen und auf **Publish** klicken *(erst dadurch sind die gemeinsamen Collections `harvest_logs`, `sales` und `expenses` les- und schreibbar; `firebase/firestore.rules` im Repo ebenfalls aktuell halten)*.
+  3. **CC-Empfänger in `assets/js/config.js`**: Unter `contact.additionalEmails` mit `enabled: true` eintragen, committen und auf `main` pushen (danach ggf. Hard-Reload `Cmd + Shift + R`).
+- **Daten in Firebase Console ansehen**: Unter **Build → Firestore Database → Data** sind die drei gemeinsamen Collections `harvest_logs`, `sales` und `expenses` direkt einsehbar (alle freigeschalteten Nutzer greifen auf denselben Datenbestand zu).
 - **Passwort im Lokal-Modus ändern**: Im Terminal einen neuen SHA-256-Hash erzeugen und unter `localDemo.passcodeSha256` einfügen:
   ```bash
   python3 -c "import hashlib; print(hashlib.sha256(b'MEIN_NEUES_PASSWORT').hexdigest())"
