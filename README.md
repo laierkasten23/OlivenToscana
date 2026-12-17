@@ -27,7 +27,7 @@ Alle zentralen Einstellungen liegen in **[assets/js/config.js](./assets/js/confi
 
 ## 3. Eigene Fotos
 
-Die optimierten Bilder liegen in **`assets/images/`** (u. a. `hero-casentino.jpg`, `harvest-olives-wood.jpg`, `grove-*.jpg`, `oil-pour.png`, `canisters.png`, `emblem.png`, `etikett-2026.png`, `favicon.png`). Unbearbeitete Originalfotos bleiben lokal in `Originale/` (via `.gitignore` ausgeschlossen).
+Die optimierten Bilder liegen in **`assets/images/`** (u. a. `hero-casentino.jpg`, `harvest-olives-wood.jpg`, `grove-*.jpg`, `oil-pour.png`, `canisters.png`, `emblem.png`, `favicon.png`). Unbearbeitete Originalfotos bleiben lokal in `Originale/` (via `.gitignore` ausgeschlossen).
 
 ---
 
