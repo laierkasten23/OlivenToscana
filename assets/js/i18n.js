@@ -59,7 +59,7 @@ export const TRANSLATIONS = {
     'gallery.lead':
       'Echte Aufnahmen aus unseren Terrassen in Pieve Pontenano, zwischen silbrigen Zweigen, Erntenetzen und den bewaldeten Höhenzügen des Casentino.',
     'gallery.cap1': 'Sonnige Hänge in Pieve Pontenano vor den bewaldeten Casentino-Hügeln.',
-    'gallery.alt1': 'Olivenbäume an einem sonnigen Hang im Casentino mit grüner Erntekiste',
+    'gallery.alt1': 'Sonnige Olivenbaumreihe an einem Hang im Casentino vor bewaldeten Hügeln',
     'gallery.cap2': 'Erntetag mit Netzen unter den alten Bäumen – natürlich mit tierischer Unterstützung.',
     'gallery.alt2': 'Olivenbaum mit ausgebreiteten grünen Erntenetzen und Hund bei der Olivenernte',
     'gallery.cap3': 'Frisch gepflückte grüne und tiefviolette Oliven direkt in der Kiste.',
@@ -380,7 +380,7 @@ export const TRANSLATIONS = {
     'gallery.lead':
       'Scatti autentici dai nostri terrazzamenti a Pieve Pontenano, tra rami argentati, reti da raccolta e i profili boscosi del Casentino.',
     'gallery.cap1': 'Pendii soleggiati a Pieve Pontenano davanti alle colline del Casentino.',
-    'gallery.alt1': 'Ulivi su un pendio soleggiato del Casentino con cassetta verde da raccolta',
+    'gallery.alt1': 'Filare soleggiato di ulivi su un pendio del Casentino davanti alle colline boscose',
     'gallery.cap2': 'Giornata di raccolta con le reti sotto i vecchi ulivi – con un fedele aiutante a quattro zampe.',
     'gallery.alt2': 'Ulivo con reti verdi stese a terra e cane durante la raccolta delle olive',
     'gallery.cap3': 'Olive verdi e viola scuro appena raccolte direttamente in cassetta.',
@@ -701,7 +701,7 @@ export const TRANSLATIONS = {
     'gallery.lead':
       'Real photographs from our terraces in Pieve Pontenano, between silvery branches, harvest nets, and the wooded ridges of Casentino.',
     'gallery.cap1': 'Sunny slopes in Pieve Pontenano facing the wooded Casentino hills.',
-    'gallery.alt1': 'Olive trees on a sunny slope in Casentino with a green harvest crate',
+    'gallery.alt1': 'Sunny row of olive trees on a slope in Casentino facing the wooded hills',
     'gallery.cap2': 'Harvest day with nets spread beneath the old trees – with four-legged company.',
     'gallery.alt2': 'Olive tree with green harvest nets and family dog during the olive harvest',
     'gallery.cap3': 'Freshly picked green and deep purple olives straight in the crate.',
